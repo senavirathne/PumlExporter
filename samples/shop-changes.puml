@@ -1,0 +1,59 @@
+@startuml
+' Changes drawn by PumlExporter: added in green, changed in amber, removed in red.
+skinparam classFontColor #383838
+skinparam classAttributeFontColor #383838
+skinparam classStereotypeFontColor #383838
+skinparam arrowFontColor #383838
+skinparam classBackgroundColor<<added>> #DAFBE1
+skinparam classBorderColor<<added>> #1A7F37
+skinparam classFontColor<<added>> #000000
+skinparam classAttributeFontColor<<added>> #000000
+skinparam classStereotypeFontColor<<added>> #1A7F37
+skinparam classBackgroundColor<<removed>> #FFEBE9
+skinparam classBorderColor<<removed>> #D1242F
+skinparam classFontColor<<removed>> #000000
+skinparam classAttributeFontColor<<removed>> #000000
+skinparam classStereotypeFontColor<<removed>> #D1242F
+title Online shop
+
+class Customer {
+    + Name : string
+    + Email : string
+    + <color:#1A7F37>Phone : string</color>
+}
+
+class Order {
+    + Id : int
+    + <color:#D1242F><s>Total : int</s></color>
+    + <color:#9A6700>Total : decimal</color>
+    + <color:#1A7F37>Ship(to:Address) : void</color>
+    + <color:#D1242F><s>Cancel() : void</s></color>
+}
+
+class Product {
+    + Name : string
+    + Price : decimal
+}
+
+class Payment <<added>> {
+    + Amount : decimal
+    + PaidOn : Date
+}
+
+Customer --> "*" Order : places
+Order --> "*" Product : contains
+Order -[#1A7F37,bold]-> Payment : paid by
+' Removed classes
+class Invoice <<removed>> {
+    + Number : string
+}
+' Removed relationships
+Order -[#D1242F,dashed]-> Invoice
+legend top left
+<b>What changed</b>
+<back:#DAFBE1><color:#1A7F37> Added </color></back> <back:#FFF8C5><color:#9A6700> Changed </color></back> <back:#FFEBE9><color:#D1242F> <s>Removed</s> </color></back> <color:#383838> Unchanged </color>
+Classes: 1 added, 2 changed, 1 removed
+Members: 2 added, 1 changed, 1 removed
+Relationships: 1 added, 1 removed
+endlegend
+@enduml

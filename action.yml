@@ -1,0 +1,37 @@
+name: PumlExporter diagram changes
+description: Shows what changed in PlantUML class diagrams (.svg or .puml) in a pull request.
+author: senavirathne
+branding:
+  icon: eye
+  color: green
+
+inputs:
+  files:
+    description: Which diagram files to compare, as git pathspecs separated by spaces.
+    default: '*.puml *.svg'
+  base:
+    description: The commit to compare with. Defaults to the pull request's base commit.
+    default: ${{ github.event.pull_request.base.sha }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+    - name: Build PumlExporter
+      shell: bash
+      run: dotnet publish "$GITHUB_ACTION_PATH/PumlExporter/PumlExporter.csproj" -c Release -o "$RUNNER_TEMP/pumlexporter" --nologo
+    - name: Compare the changed diagrams
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/scripts/compare-changed-diagrams.sh"
+      env:
+        PUMLEXPORTER: ${{ runner.temp }}/pumlexporter/PumlExporter
+        BASE: ${{ inputs.base }}
+        FILES: ${{ inputs.files }}
+        OUTPUT: ${{ runner.temp }}/diagram-changes
+    - uses: actions/upload-artifact@v7
+      with:
+        name: diagram-changes
+        path: ${{ runner.temp }}/diagram-changes
+        if-no-files-found: ignore

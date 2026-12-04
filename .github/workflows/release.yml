@@ -1,0 +1,70 @@
+# Push a tag such as v1.0.0 to publish ready-to-run downloads and the dotnet tool package.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  downloads:
+    strategy:
+      matrix:
+        include:
+          - { rid: win-x64, os: windows-latest }
+          - { rid: linux-x64, os: ubuntu-latest }
+          - { rid: osx-arm64, os: macos-latest }
+          - { rid: osx-x64, os: macos-latest }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Build a single-file app
+        run: >
+          dotnet publish PumlExporter -c Release -r ${{ matrix.rid }} --self-contained
+          -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none
+          -p:Version=${GITHUB_REF_NAME#v} -o publish
+      - name: Package it
+        run: |
+          mkdir dist
+          if [ "${{ matrix.rid }}" = win-x64 ]; then
+            cp publish/PumlExporter.exe "dist/PumlExporter-${{ matrix.rid }}.exe"
+          else
+            # A zip keeps the file runnable after download.
+            (cd publish && zip -q "../dist/PumlExporter-${{ matrix.rid }}.zip" PumlExporter)
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.rid }}
+          path: dist/*
+
+  release:
+    needs: downloads
+    runs-on: ubuntu-latest
+    env:
+      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Package the dotnet tool
+        run: dotnet pack PumlExporter -c Release -p:Version=${GITHUB_REF_NAME#v} -o dist
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "PumlExporter $GITHUB_REF_NAME" --generate-notes
+      - name: Publish the dotnet tool to NuGet
+        if: env.NUGET_API_KEY != ''
+        run: dotnet nuget push "dist/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json

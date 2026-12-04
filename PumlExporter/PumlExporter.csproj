@@ -2,19 +2,23 @@
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
-        <TargetFramework>net6.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <!-- Nothing here depends on the culture; this also spares Linux downloads from needing ICU installed. -->
+        <InvariantGlobalization>true</InvariantGlobalization>
     </PropertyGroup>
 
-    <ItemGroup>
-      <None Update="axon.svg">
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </None>
-    </ItemGroup>
-
-    <ItemGroup>
-      <PackageReference Include="Aspose.SVG" Version="22.8.0" />
-    </ItemGroup>
+    <PropertyGroup Label="dotnet tool package">
+        <PackAsTool>true</PackAsTool>
+        <ToolCommandName>pumlexporter</ToolCommandName>
+        <PackageId>PumlExporter</PackageId>
+        <Version>1.0.0</Version>
+        <Authors>senavirathne</Authors>
+        <Description>Shows what changed between two versions of a PlantUML class diagram: additions in green, changes in amber, removals in red.</Description>
+        <PackageTags>plantuml;uml;class-diagram;diff;svg</PackageTags>
+        <PackageProjectUrl>https://github.com/senavirathne/PumlExporter</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/senavirathne/PumlExporter</RepositoryUrl>
+    </PropertyGroup>
 
 </Project>
