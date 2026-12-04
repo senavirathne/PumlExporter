@@ -11,6 +11,7 @@ You get back one picture: <b>new parts in green</b>, <b>changed parts in amber</
   <a href="#get-started-in-3-steps"><b>Get started</b></a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#reading-the-picture">Reading the picture</a> ·
+  <a href="#github-pull-requests">GitHub Action</a> ·
   <a href="#questions">Questions</a>
 </p>
 
@@ -125,9 +126,13 @@ PumlExporter also takes typed commands, for people comfortable with a terminal. 
 | Compare a file with its last version in git | `pumlexporter diagram.svg --git HEAD` |
 | Compare a file between two git versions | `pumlexporter diagram.svg --git v1.0..v2.0` |
 
-**PlantUML text.** Give it two `.puml` files and it writes a third, `<name>.changes.puml`: one diagram with both versions in it, in the same colours. Open it in the PlantUML tool you already use to see the picture. The [shop sample](samples/shop-changes.puml) shows what it writes.
+### PlantUML text
 
-**GitHub pull requests.** If your team keeps its diagrams on GitHub, PumlExporter can report the diagram changes in every pull request. Add this file to your repository as `.github/workflows/diagram-changes.yml`:
+Give it two `.puml` files and it writes a third, `<name>.changes.puml`: one diagram with both versions in it, in the same colours. Open it in the PlantUML tool you already use to see the picture. The [shop sample](samples/shop-changes.puml) shows what it writes.
+
+### GitHub pull requests
+
+If your team keeps its diagrams on GitHub, PumlExporter can report the diagram changes in every pull request. Add this file to your repository as `.github/workflows/diagram-changes.yml`:
 
 ```yaml
 name: Diagram changes
@@ -139,7 +144,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: senavirathne/PumlExporter@master
+      - uses: senavirathne/PumlExporter@v1
         # with:
         #   files: 'docs/*.puml'   # which diagrams to compare; all .puml and .svg files by default
 ```
@@ -185,4 +190,4 @@ dotnet run --project PumlExporter -- samples/axon-before.svg samples/axon-after.
 
 - `PumlExporter/`: `SvgDiagram` and `PumlDiagram` read diagrams, `DiagramChanges` compares them, `SvgComparison` and `PumlComparison` draw the result, `ChangeReport` writes the list, and `Cli` handles the command line.
 - `PumlExporter.Tests/`: xUnit tests.
-- Pushing a tag such as `v1.0.0` builds the downloads and publishes a release; see [`release.yml`](.github/workflows/release.yml). With a `NUGET_API_KEY` secret, it also publishes the dotnet tool.
+- Publishing a release such as `v1.0.0`, or pushing that tag, builds the downloads and attaches them to the release; see [`release.yml`](.github/workflows/release.yml). With a `NUGET_API_KEY` secret, it also publishes the dotnet tool. Move the `v1` tag to each new `v1.x.y` release so `@v1` gets it.
