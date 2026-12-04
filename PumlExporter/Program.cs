@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using PumlExporter;
@@ -6,18 +6,18 @@ using PumlExporter;
 if (args.Length != 3)
 {
     Console.Error.WriteLine("Usage: PumlExporter <before.svg> <after.svg> <output.svg>");
-    Console.Error.WriteLine("Highlights the classes and members in <after.svg> that are not in <before.svg>.");
+    Console.Error.WriteLine("Draws what changed between <before.svg> and <after.svg>.");
     return 2;
 }
 
 try
 {
-    var highlighted = ChangeHighlighter.Highlight(Load(args[0]), Load(args[1]));
+    var (_, picture) = SvgComparison.Compare(Load(args[0]), Load(args[1]));
     using var output = XmlWriter.Create(args[2], new XmlWriterSettings { Encoding = new UTF8Encoding(false) });
-    highlighted.Save(output);
+    picture.Save(output);
     return 0;
 }
-catch (Exception e) when (e is IOException or UnauthorizedAccessException or XmlException or ArgumentException)
+catch (Exception e) when (e is IOException or UnauthorizedAccessException or XmlException or InvalidDataException)
 {
     Console.Error.WriteLine($"PumlExporter: {e.Message}");
     return 1;
