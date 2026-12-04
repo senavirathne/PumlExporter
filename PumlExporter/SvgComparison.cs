@@ -72,7 +72,7 @@ public static class SvgComparison
         foreach (var index in DiagramChanges.Unmatched(relationships, otherRelationships))
         {
             var group = copy.Links[index].Group;
-            ColorLines(group, color);
+            ColorLines(group, color, dashed: side == Side.Before);
             foreach (var label in group.Descendants(Svg + "text"))
             {
                 Color(label, color);
@@ -107,12 +107,18 @@ public static class SvgComparison
     }
 
     // Lines and arrowheads take their colour from the style attribute; filled arrowheads also from fill.
-    private static void ColorLines(XElement link, string color)
+    // Removed relationships are dashed too, so they stand out without relying on colour.
+    private static void ColorLines(XElement link, string color, bool dashed)
     {
         foreach (var shape in link.Descendants().Where(e => e.Name.LocalName is "path" or "polygon" or "line" or "ellipse"))
         {
             SetStyle(shape, "stroke", color);
             SetStyle(shape, "stroke-width", "2.0");
+            if (dashed && shape.Name.LocalName is "path" or "line")
+            {
+                SetStyle(shape, "stroke-dasharray", "6,4");
+            }
+
             if ((string?)shape.Attribute("fill") is { } shapeFill && shapeFill != "none" && !shapeFill.Equals("#FFFFFF", StringComparison.OrdinalIgnoreCase))
             {
                 shape.SetAttributeValue("fill", color);

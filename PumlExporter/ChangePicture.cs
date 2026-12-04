@@ -16,7 +16,6 @@ internal static partial class ChangePicture
     private const double TitleHeight = 28;
     private const double TileGap = 24;
     private const double TilePadding = 6;
-    private const double MinRowWidth = 2400;
     private const string Font = "sans-serif";
 
     /// <summary>The whole newer diagram, and above it the whole older one when anything was removed or changed.</summary>
@@ -90,7 +89,12 @@ internal static partial class ChangePicture
 
         var content = new List<XElement> { Defs(before, after), Legend(changes) };
         var placed = tiles.Select(tile => (tile, Bounds: Bounds(tile.Class.Group))).Where(t => t.Bounds is not null).ToList();
-        var rowWidth = Math.Max(MinRowWidth, placed.Select(t => t.Bounds!.Value.Width).DefaultIfEmpty(0).Max());
+
+        // Rows about as wide as a 16:10 picture of all the tiles would be, and never narrower than the widest tile.
+        var area = placed.Sum(t => (Math.Max(t.Bounds!.Value.Width, LabelWidth(t.tile.Title, fontSize: 14)) + TileGap) * (22 + t.Bounds!.Value.Height + TileGap));
+        var rowWidth = Math.Max(
+            Math.Max(LegendWidth, Math.Sqrt(area * 1.6)),
+            placed.Select(t => Math.Max(t.Bounds!.Value.Width, LabelWidth(t.tile.Title, fontSize: 14))).DefaultIfEmpty(0).Max());
         double x = Margin, y = Margin + LegendHeight + Margin, rowHeight = 0, width = LegendWidth;
         foreach (var ((kind, title, color, svgClass), bounds) in placed)
         {

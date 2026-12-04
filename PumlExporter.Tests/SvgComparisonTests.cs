@@ -109,6 +109,8 @@ public class SvgComparisonTests
         Assert.Equal(("#1A7F37", "13"), Svg.StyleOf(added, "<int>"));
         var removed = Svg.Group(Panel(picture, "before")!, "before-link_A_B");
         Assert.Equal("#D1242F", Svg.StyleProperty(removed.Element(Svg.Ns + "path")!, "stroke"));
+        Assert.Equal("6,4", Svg.StyleProperty(removed.Element(Svg.Ns + "path")!, "stroke-dasharray"));
+        Assert.Null(Svg.StyleProperty(added.Element(Svg.Ns + "path")!, "stroke-dasharray"));
     }
 
     [Fact]
