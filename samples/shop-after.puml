@@ -1,0 +1,29 @@
+@startuml
+title Online shop
+
+class Customer {
+    + Name : string
+    + Email : string
+    + Phone : string
+}
+
+class Order {
+    + Id : int
+    + Total : decimal
+    + Ship(to:Address) : void
+}
+
+class Product {
+    + Name : string
+    + Price : decimal
+}
+
+class Payment {
+    + Amount : decimal
+    + PaidOn : Date
+}
+
+Customer --> "*" Order : places
+Order --> "*" Product : contains
+Order --> Payment : paid by
+@enduml

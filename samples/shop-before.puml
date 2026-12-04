@@ -1,0 +1,27 @@
+@startuml
+title Online shop
+
+class Customer {
+    + Name : string
+    + Email : string
+}
+
+class Order {
+    + Id : int
+    + Total : int
+    + Cancel() : void
+}
+
+class Product {
+    + Name : string
+    + Price : decimal
+}
+
+class Invoice {
+    + Number : string
+}
+
+Customer --> "*" Order : places
+Order --> "*" Product : contains
+Order --> Invoice
+@enduml

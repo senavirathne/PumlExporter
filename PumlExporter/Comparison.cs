@@ -50,7 +50,20 @@ public static class Comparison
 
     private static ComparisonResult ComparePuml(DiagramFile before, DiagramFile after)
     {
-        throw new InvalidDataException($"{after.Name}: comparing .puml files is not supported yet.");
+        var (changes, picture) = PumlComparison.Compare(ReadPuml(before), ReadPuml(after));
+        return new ComparisonResult(changes, picture, ".puml");
+    }
+
+    private static PumlDiagram ReadPuml(DiagramFile file)
+    {
+        try
+        {
+            return PumlDiagram.Parse(file.Content);
+        }
+        catch (InvalidDataException e)
+        {
+            throw new InvalidDataException($"{file.Name}: {e.Message}", e);
+        }
     }
 
     private static SvgDiagram ReadSvg(DiagramFile file)

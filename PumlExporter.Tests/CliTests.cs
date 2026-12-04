@@ -52,6 +52,17 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
+    public void Saves_a_merged_puml_for_text_diagrams()
+    {
+        var oldFile = Write("old.puml", "@startuml\nclass Order {\n    + Id : int\n}\n@enduml\n");
+        var newFile = Write("new.puml", "@startuml\nclass Order {\n    + Id : int\n}\nclass Payment\n@enduml\n");
+
+        Assert.Equal(0, Run(oldFile, newFile).ExitCode);
+
+        Assert.Contains("class Payment <<added>>", File.ReadAllText(Path.Combine(_folder, "new.changes.puml")));
+    }
+
+    [Fact]
     public void Focus_option_draws_only_the_changed_classes()
     {
         var (oldFile, newFile) = WriteSvgs();
