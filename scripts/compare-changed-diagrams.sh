@@ -15,7 +15,10 @@ OUTPUT="${OUTPUT:-diagram-changes}"
 SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
 
 read -r -a pathspecs <<< "$FILES"
-mapfile -t changed < <(git diff --name-only --diff-filter=M "$BASE" -- "${pathspecs[@]}" | grep -v '\.changes\.' || true)
+changed=()
+while IFS= read -r file; do
+  changed+=("$file")
+done < <(git diff --name-only --diff-filter=M "$BASE" -- "${pathspecs[@]}" | grep -v '\.changes\.' || true)
 
 if [ "${#changed[@]}" -eq 0 ]; then
   echo "No diagrams changed since $BASE." | tee -a "$SUMMARY"
